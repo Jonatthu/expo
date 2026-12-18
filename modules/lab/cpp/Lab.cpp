@@ -1,4 +1,4 @@
-#include <ExpoModulesCore/CppModule.h>
+#include <ExpoModulesCore/RustModule.h>
 #include <NitroModules/HybridObject.hpp>
 #include <NitroModules/JSIConverter+ArrayBuffer.hpp>
 #include <numeric>
@@ -10,14 +10,22 @@
 namespace jsi = facebook::jsi;
 using namespace margelo::nitro;
 
-extern "C" double lab_add(double, double);
-extern "C" double lab_sum(const uint8_t*, size_t);
+extern "C" expo::rust::Module expo_rust_math();
 
 namespace {
 double add(double a, double b) { return a + b; }
 double sum(const uint8_t* p, size_t n) {
   if (!n) return 0;
   return static_cast<double>(std::accumulate(p, p + n, uint64_t{0}));
+}
+
+jsi::Object cppMath(jsi::Runtime& rt) {
+  jsi::Object module(rt);
+  expo::defineSyncFunction(rt, module, "add", add);
+  expo::defineSyncFunction(rt, module, "sum", +[](expo::BorrowedBytes bytes) {
+    return sum(bytes.data, bytes.size);
+  });
+  return module;
 }
 
 class Control final : public HybridObject {
@@ -68,8 +76,8 @@ extern "C" const char* labInstall(void* ptr) {
   if (!ptr) return "No runtime";
   try {
     auto& rt = *static_cast<jsi::Runtime*>(ptr);
-    expo::registerCppModule(rt, "LabCpp", makeModule<add, sum>);
-    expo::registerCppModule(rt, "LabRust", makeModule<lab_add, lab_sum>);
+    expo::registerCppModule(rt, "LabCpp", cppMath);
+    expo::registerRustModule<expo_rust_math>(rt, "RustMath");
     if (expo::registerCppModule(rt, "LabCpp", makeModule<add, sum>))
       return "Duplicate registration succeeded";
     rt.global().setProperty(rt, "labNitro", std::make_shared<Control>()->toObject(rt));

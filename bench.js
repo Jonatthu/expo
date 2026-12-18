@@ -23,7 +23,7 @@ function setup() {
   if (problem) throw Error(problem);
   const cpp = requireOptionalNativeModule("LabCpp");
   if (!cpp) throw Error("Baseline: LabCpp is registered but Expo cannot resolve it");
-  const rust = requireNativeModule("LabRust");
+  const rust = requireNativeModule("RustMath");
   requireTrue(cpp === requireNativeModule("LabCpp"), "Module identity changed");
   requireTrue(!requireOptionalNativeModule("LabMissing"), "Unexpected module");
   for (const m of [cpp, rust]) {

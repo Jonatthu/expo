@@ -7,4 +7,6 @@ add_library(lab SHARED ../cpp/Lab.cpp)
 target_include_directories(lab PRIVATE ../../../node_modules/expo-modules-core/common/cpp/include)
 target_link_libraries(lab PRIVATE ReactAndroid::jsi ReactAndroid::reactnative
   react-native-nitro-modules::NitroModules
-  ${CMAKE_CURRENT_SOURCE_DIR}/../rust/${ANDROID_ABI}/liblab_rust.a log)
+  log)
+include(../../../node_modules/expo-modules-core/rust/ExpoRust.cmake)
+expo_link_rust(lab ../rust expo_math)

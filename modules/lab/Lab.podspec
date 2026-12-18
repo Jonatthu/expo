@@ -10,7 +10,6 @@ Pod::Spec.new do |s|
   s.source = { :path => '.' }
   s.platform = :ios, '16.4'
   s.dependency 'ExpoModulesCore'
-  s.dependency 'NitroModules'
   s.source_files = 'ios/*.{swift,h}', 'cpp/Lab.cpp'
   s.pod_target_xcconfig = { 'HEADER_SEARCH_PATHS' => '$(inherited) $(PODS_TARGET_SRCROOT)/../../node_modules/expo-modules-core/common/cpp/include', 'DEFINES_MODULE' => 'YES', 'CLANG_CXX_LANGUAGE_STANDARD' => 'c++20' }
   expo_link_rust(s, crate_dir: 'rust', library: 'expo_math')

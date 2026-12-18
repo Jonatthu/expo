@@ -1,11 +1,9 @@
 import { Platform } from "react-native";
 import { requireNativeModule, requireOptionalNativeModule } from "expo";
-import { NitroModules } from "react-native-nitro-modules";
 
 export const labels = [
   "Expo C++",
   "Expo Rust",
-  "Nitro C++",
   "Direct JSI",
   Platform.OS === "ios" ? "Expo Swift" : "Expo Kotlin",
 ];
@@ -17,7 +15,6 @@ const requireTrue = (value, reason) => {
 
 function setup() {
   requireTrue(global.HermesInternal && !__DEV__, "Use a Hermes release build");
-  requireTrue(NitroModules, "Nitro failed to initialize");
   const lab = requireNativeModule("Lab");
   const problem = lab.install();
   if (problem) throw Error(problem);
@@ -37,7 +34,7 @@ function setup() {
       requireTrue(rejected, "Invalid input accepted");
     }
   }
-  return [cpp, rust, global.labNitro, global.labRaw, lab];
+  return [cpp, rust, global.labRaw, lab];
 }
 
 function sample(m, input, kind, n) {

@@ -1,29 +1,29 @@
 # Expo module lab
 
-This Expo SDK 59 app compares typed C++ and macro-generated Rust bindings with direct JSI, a real Nitro HybridObject and an Expo Modules 2.0 method on each platform. The Rust macro emits a C ABI table that the shared JSI adapter binds on first lookup. All five paths are synchronous. See [the benchmark](bench.js), [the native adapters](modules/lab/cpp/Lab.cpp), [Swift](modules/lab/ios/LabModule.swift), [Kotlin](modules/lab/android/src/main/java/dev/expolab/LabModule.kt) and [Rust](modules/lab/rust/src/lib.rs).
+This Expo SDK 59 app measures typed C++, macro-generated Rust, direct JSI and a platform method written in Swift or Kotlin with Expo Modules 2.0. The Rust macro emits a C ABI table that the shared JSI adapter binds on first lookup. All four paths are synchronous. See [the benchmark](bench.js), [the native adapters](modules/lab/cpp/Lab.cpp), [Swift](modules/lab/ios/LabModule.swift), [Kotlin](modules/lab/android/src/main/java/dev/expolab/LabModule.kt) and [Rust](modules/lab/rust/src/lib.rs).
 
 <img src="results/ios.png" width="300" alt="iOS simulator, including Swift"> <img src="results/android.png" width="300" alt="Moto G Power, including Kotlin">
 
 ## Results
 
-Hermes release builds with React Native 0.89.1, Expo 59.0.3 and Nitro 0.37.2. Each pair is median / p95 of **batch averages** over three launches on a physical phone. Lower is faster. The screenshots show individual runs, including a simulator run excluded from the table.
+Hermes release builds with React Native 0.89.1 and Expo 59.0.3. Each pair is median / p95 of **batch averages** over three launches on a physical phone. Lower is faster. The screenshots show individual runs, including a simulator run excluded from the table.
 
 | Implementation | iPhone 18 Pro Max add (ns) | Moto G Power 2025 add (ns) | iPhone sum (µs) | Moto sum (µs) |
 | --- | ---: | ---: | ---: | ---: |
-| Expo C++ | 21.9 / 23.4 | 118.9 / 310.7 | 14.44 / 15.18 | 10.55 / 30.95 |
-| Expo Rust | 23.1 / 24.9 | 127.9 / 139.9 | 2.73 / 2.92 | 10.54 / 11.33 |
-| Nitro C++ | 49.0 / 52.1 | 204.3 / 215.5 | 14.31 / 15.14 | 11.60 / 13.12 |
-| Direct JSI | 20.8 / 22.7 | 115.0 / 121.5 | 14.14 / 15.10 | 10.56 / 10.80 |
-| Expo Swift | 26.7 / 29.3 | — | 2.69 / 2.99 | — |
-| Expo Kotlin | — | 237.4 / 243.7 | — | 150.98 / 159.92 |
+| Expo C++ | 27.7 / 74.3 | 121.9 / 146.8 | 18.23 / 35.83 | 10.62 / 11.29 |
+| Expo Rust | 29.5 / 79.0 | 129.1 / 151.4 | 3.48 / 7.98 | 10.59 / 11.21 |
+| Direct JSI | 26.7 / 73.0 | 119.2 / 142.4 | 18.39 / 35.82 | 10.63 / 11.46 |
+| Expo Swift | 34.6 / 93.4 | — | 3.49 / 7.97 | — |
+| Expo Kotlin | — | 245.8 / 269.4 | — | 152.67 / 159.70 |
 
-The Moto had slower outlying batches for Expo C++. The p95 is a batch statistic, so it cannot establish individual call latency.
+The second iPhone launch was slower across all four paths. For example, the median for C++ addition was 26.3, 71.2 and 26.6 ns across the three launches. All runs are included.
 
-The app rotates the five implementations through all starting positions. It discards five warmup rounds and keeps 20 rounds per launch. Each batch adds two doubles 50,000 times or sums the same 65,536 bytes 120 times. Every batch checks the accumulated output. Startup, registration and lookup occur before timing. Use `node summarize.cjs` to check the raw results in nanoseconds and reproduce the table.
+The p95 describes batch averages. Individual calls can take longer.
+
+The app rotates the four implementations through all starting positions. It discards four warmup rounds and keeps 20 rounds per launch. Each batch adds two doubles 50,000 times or sums the same 65,536 bytes 120 times. Every batch checks the accumulated output. Startup, registration and lookup occur before timing. Use `node summarize.cjs` to check the raw results in nanoseconds and reproduce the table.
 
 - Expo C++ binds typed functions. Direct JSI uses handwritten host functions. Both call the same C++ kernels.
-- Nitro uses its C++ prototype, method dispatch and buffer converter with the same C++ arithmetic. The host functions have fewer responsibilities than a HybridObject.
-- The byte test includes conversion and computation. Swift borrows a JavaScriptArrayBuffer. Kotlin receives a ByteArray. The C++ and Rust loops borrow the JSI memory only until return. Compiler optimization, vectorization and copying can dominate these timings. The comparison does not isolate language speed or prove general parity.
+- The byte test includes conversion and computation. Swift borrows a JavaScriptArrayBuffer. Kotlin receives a ByteArray. The C++ and Rust loops borrow the JSI memory only until return. Compiler optimization, vectorization and copying can dominate these timings. These measurements do not isolate language speed.
 - These are microbenchmarks on two devices. No thermal controls, GC isolation, async calls or worklet measurements.
 
 ## Reproduce

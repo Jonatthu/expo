@@ -7,7 +7,7 @@ import { labels, trials, run } from "./bench";
 const ink = "#f6f7f3",
   dim = "#acb6bc",
   accent = "#bafa85";
-const colors = [accent, "#ffac7c", "#a1bfff", "#98a5ad", "#ed9ae4"];
+const colors = [accent, "#ffac7c", "#98a5ad", "#ed9ae4"];
 function App() {
   const [result, setResult] = useState();
   const [round, setRound] = useState(0);
@@ -45,7 +45,7 @@ function App() {
         Native calls
       </Text>
       <Text style={{ color: dim, fontSize: 14, marginTop: 6 }}>
-        Hermes · Release · Lower is faster
+        Hermes · Release · Time per call
       </Text>
       {error ? (
         <Text style={{ color: colors[1], marginVertical: 32 }}>{error}</Text>

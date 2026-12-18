@@ -11,7 +11,6 @@ for (const device of ["iphone", "moto"]) {
     assert.deepEqual(r.labels, [
       "Expo C++",
       "Expo Rust",
-      "Nitro C++",
       "Direct JSI",
       device === "iphone" ? "Expo Swift" : "Expo Kotlin",
     ]);

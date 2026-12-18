@@ -1,0 +1,8 @@
+{
+  "expo": {
+    "name": "Module Lab",
+    "slug": "module-lab",
+    "ios": { "bundleIdentifier": "dev.expolab.cppbench" },
+    "android": { "package": "dev.expolab.cppbench" }
+  }
+}

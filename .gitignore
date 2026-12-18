@@ -1,0 +1,11 @@
+/android/
+/ios/
+/.expo/
+/testcore/
+node_modules/
+**/build/
+**/.cxx/
+*.a
+*.xcframework/
+.DS_Store
+/out/
